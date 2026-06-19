@@ -10,14 +10,13 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [
-            \App\Http\Middleware\SetLanguage::class,
-        ]);
-        $middleware-> alias([
-            'checkLogin' => \App\Http\Middleware\CheckLogin::class,
-        ]);
-    })
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->alias([
+        'checkLogin' => \App\Http\Middleware\CheckLogin::class,
+        'checkAdmin' => \App\Http\Middleware\CheckAdmin::class,
+        'checkUser'  => \App\Http\Middleware\CheckUser::class,
+    ]);
+})
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();

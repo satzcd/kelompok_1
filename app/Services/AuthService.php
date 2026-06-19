@@ -13,9 +13,10 @@ class AuthService
     public function register($data)
     {
         $user = User::create([
-            'name'      => $data['name'],
-            'email'     => $data['email'],
-            'password'  => Hash::make($data['password'])
+    'name'      => $data['name'],
+    'email'     => $data['email'],
+    'password'  => Hash::make($data['password']),
+    'role'      => 'user'
         ]);
 
         if ($user) {
@@ -28,10 +29,21 @@ class AuthService
     public function login($data)
     {
         try {
-            if (Auth::attempt(['email' => $data['email'],'password' => $data['password']])) {
-                Session::put('logged_in', true);
-                return true;
-            };
+            if (Auth::attempt([
+                'email' => $data['email'],
+                'password' => $data['password']
+            ])) {
+
+    $user = Auth::user();
+
+    Session::put('logged_in', true);
+    Session::put('user_id', $user->id);
+    Session::put('user_name', $user->name);
+    Session::put('user_email', $user->email);
+    Session::put('role', $user->role);
+
+    return true;
+}
             return false;
         } catch (\Exception $th) {
             Log::error('Auth service login failed', [
